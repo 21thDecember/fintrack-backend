@@ -49,6 +49,9 @@ public class WeeklyReview {
     @Column(name = "summary", columnDefinition = "TEXT")
     private String summary;
 
+    @Column(name = "content", columnDefinition = "TEXT")
+    private String content;
+
     @Column(name = "wins", columnDefinition = "TEXT")
     private String wins;
 

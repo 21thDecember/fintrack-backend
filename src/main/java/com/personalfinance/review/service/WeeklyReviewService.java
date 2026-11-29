@@ -13,6 +13,7 @@ import com.personalfinance.review.dto.WeeklySummaryResponse;
 import com.personalfinance.review.entity.WeeklyReview;
 import com.personalfinance.review.repository.WeeklyReviewRepository;
 import com.personalfinance.task.repository.TaskRepository;
+import com.personalfinance.transaction.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -39,6 +40,7 @@ public class WeeklyReviewService {
     private final MoodEntryRepository moodEntryRepository;
     private final TaskRepository taskRepository;
     private final HabitCheckinRepository habitCheckinRepository;
+    private final TransactionRepository transactionRepository;
 
     @Transactional
     public WeeklyReviewResponse createOrUpdateReview(WeeklyReviewRequest request) {
@@ -61,6 +63,10 @@ public class WeeklyReviewService {
                         .build());
 
         review.setSummary(request.getSummary());
+        review.setContent(request.getContent());
+        if ((review.getSummary() == null || review.getSummary().isBlank()) && request.getContent() != null) {
+            review.setSummary(extractSummaryFromContent(request.getContent()));
+        }
         review.setWins(request.getWins());
         review.setChallenges(request.getChallenges());
         review.setLessonsLearned(request.getLessonsLearned());
@@ -98,6 +104,10 @@ public class WeeklyReviewService {
         }
 
         review.setSummary(request.getSummary());
+        review.setContent(request.getContent());
+        if ((review.getSummary() == null || review.getSummary().isBlank()) && request.getContent() != null) {
+            review.setSummary(extractSummaryFromContent(request.getContent()));
+        }
         review.setWins(request.getWins());
         review.setChallenges(request.getChallenges());
         review.setLessonsLearned(request.getLessonsLearned());
@@ -188,6 +198,9 @@ public class WeeklyReviewService {
 
         long habitCount = habitCheckinRepository.findByUserIdAndCompletionDateBetweenOrderByCompletionDateAsc(userId, monday, sunday).size();
 
+        Long totalIncome = transactionRepository.calculateTotalIncome(startOfWeek, endOfWeek);
+        Long totalExpense = transactionRepository.calculateGrossExpense(startOfWeek, endOfWeek);
+
         return WeeklySummaryResponse.builder()
                 .weekStartDate(monday)
                 .weekEndDate(sunday)
@@ -198,6 +211,8 @@ public class WeeklyReviewService {
                 .completedTasksCount(completedTasks)
                 .totalTasksCount(totalTasks)
                 .habitCheckinsCount(habitCount)
+                .totalIncome(totalIncome != null ? totalIncome : 0L)
+                .totalExpense(totalExpense != null ? totalExpense : 0L)
                 .build();
     }
 
@@ -208,6 +223,7 @@ public class WeeklyReviewService {
                 .weekStartDate(review.getWeekStartDate())
                 .weekEndDate(review.getWeekEndDate())
                 .summary(review.getSummary())
+                .content(review.getContent())
                 .wins(review.getWins())
                 .challenges(review.getChallenges())
                 .lessonsLearned(review.getLessonsLearned())
@@ -219,5 +235,20 @@ public class WeeklyReviewService {
                 .createdAt(review.getCreatedAt())
                 .updatedAt(review.getUpdatedAt())
                 .build();
+    }
+
+    private String extractSummaryFromContent(String content) {
+        if (content == null || content.isBlank()) return "";
+        String[] lines = content.split("\\r?\\n");
+        for (String line : lines) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty() && !trimmed.startsWith("#") && !trimmed.startsWith("**Week") && !trimmed.startsWith("**Date") && !trimmed.startsWith("- Tuần")) {
+                if (trimmed.startsWith("- ")) {
+                    trimmed = trimmed.substring(2).trim();
+                }
+                return trimmed.length() > 180 ? trimmed.substring(0, 180) + "..." : trimmed;
+            }
+        }
+        return content.length() > 180 ? content.substring(0, 180) + "..." : content;
     }
 }

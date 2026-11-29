@@ -20,6 +20,7 @@ public class WeeklyReviewResponse {
     private LocalDate weekStartDate;
     private LocalDate weekEndDate;
     private String summary;
+    private String content;
     private String wins;
     private String challenges;
     private String lessonsLearned;

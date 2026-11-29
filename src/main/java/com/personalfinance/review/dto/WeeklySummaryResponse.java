@@ -22,4 +22,6 @@ public class WeeklySummaryResponse {
     private long completedTasksCount;
     private long totalTasksCount;
     private long habitCheckinsCount;
+    private Long totalIncome;
+    private Long totalExpense;
 }

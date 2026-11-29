@@ -18,6 +18,7 @@ public class WeeklyReviewRequest {
     private LocalDate weekStartDate;
 
     private String summary;
+    private String content;
     private String wins;
     private String challenges;
     private String lessonsLearned;
