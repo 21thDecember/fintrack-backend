@@ -26,6 +26,7 @@ import java.util.Collections;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final com.personalfinance.common.service.RedisService redisService;
 
     @Override
     protected void doFilterInternal(
@@ -36,6 +37,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = parseJwt(request);
 
         if (token != null && jwtUtil.validateToken(token)) {
+            // Kiểm tra token có nằm trong blacklist của Redis không (người dùng đã logout)
+            if (redisService.hasKey("blacklist:token:" + token)) {
+                log.warn("JWT token đã bị thu hồi trong Redis (đã đăng xuất)");
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             String username = jwtUtil.extractUsername(token);
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(

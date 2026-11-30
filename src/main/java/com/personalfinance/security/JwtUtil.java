@@ -132,6 +132,24 @@ public class JwtUtil {
         return expirationMs;
     }
 
+    /**
+     * Lấy số giây còn lại cho đến khi token hết hạn
+     */
+    public long getRemainingExpirationSeconds(String token) {
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length != 3) return 0;
+            byte[] payloadBytes = DECODER.decode(parts[1]);
+            JsonNode payloadJson = objectMapper.readTree(payloadBytes);
+            if (!payloadJson.has("exp")) return 0;
+            long exp = payloadJson.get("exp").asLong();
+            long now = Instant.now().getEpochSecond();
+            return Math.max(0, exp - now);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     private byte[] sign(byte[] data) throws Exception {
         Mac mac = Mac.getInstance(HMAC_ALGORITHM);
         SecretKeySpec secretKeySpec = new SecretKeySpec(secretKeyBytes, HMAC_ALGORITHM);
