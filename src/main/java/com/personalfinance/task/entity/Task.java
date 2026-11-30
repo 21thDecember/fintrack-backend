@@ -59,6 +59,11 @@ public class Task {
     @Builder.Default
     private TaskStatus status = TaskStatus.TODO;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "task_type", nullable = false, length = 30)
+    @Builder.Default
+    private TaskType taskType = TaskType.TASK;
+
     @Column(name = "start_date")
     private OffsetDateTime startDate;
 
@@ -91,6 +96,9 @@ public class Task {
         }
         if (this.status == null) {
             this.status = TaskStatus.TODO;
+        }
+        if (this.taskType == null) {
+            this.taskType = TaskType.TASK;
         }
     }
 

@@ -2,6 +2,7 @@ package com.personalfinance.task.dto;
 
 import com.personalfinance.task.entity.TaskPriority;
 import com.personalfinance.task.entity.TaskStatus;
+import com.personalfinance.task.entity.TaskType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -27,6 +28,8 @@ public class TaskRequest {
     private TaskPriority priority;
 
     private TaskStatus status;
+
+    private TaskType taskType;
 
     private OffsetDateTime startDate;
 

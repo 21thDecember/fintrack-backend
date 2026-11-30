@@ -14,6 +14,7 @@ import com.personalfinance.task.dto.TaskStatusUpdateRequest;
 import com.personalfinance.task.entity.Task;
 import com.personalfinance.task.entity.TaskPriority;
 import com.personalfinance.task.entity.TaskStatus;
+import com.personalfinance.task.entity.TaskType;
 import com.personalfinance.task.repository.TaskRepository;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
@@ -67,6 +68,7 @@ public class TaskService {
 
         TaskStatus status = request.getStatus() != null ? request.getStatus() : TaskStatus.TODO;
         OffsetDateTime completedAt = status == TaskStatus.COMPLETED ? OffsetDateTime.now(ZoneOffset.UTC) : null;
+        TaskType taskType = request.getTaskType() != null ? request.getTaskType() : TaskType.TASK;
 
         Task task = Task.builder()
                 .userId(userId)
@@ -74,6 +76,7 @@ public class TaskService {
                 .description(request.getDescription())
                 .priority(request.getPriority() != null ? request.getPriority() : TaskPriority.MEDIUM)
                 .status(status)
+                .taskType(taskType)
                 .startDate(request.getStartDate())
                 .dueDate(request.getDueDate())
                 .estimatedMinutes(request.getEstimatedMinutes())
@@ -93,6 +96,7 @@ public class TaskService {
             String keyword,
             TaskStatus status,
             TaskPriority priority,
+            TaskType taskType,
             OffsetDateTime dueDateFrom,
             OffsetDateTime dueDateTo,
             UUID goalId,
@@ -134,6 +138,10 @@ public class TaskService {
 
             if (priority != null) {
                 predicates.add(cb.equal(root.get("priority"), priority));
+            }
+
+            if (taskType != null) {
+                predicates.add(cb.equal(root.get("taskType"), taskType));
             }
 
             if (goalId != null) {
@@ -260,6 +268,9 @@ public class TaskService {
         }
         if (request.getStatus() != null) {
             handleStatusTransition(task, request.getStatus());
+        }
+        if (request.getTaskType() != null) {
+            task.setTaskType(request.getTaskType());
         }
         task.setStartDate(request.getStartDate());
         task.setDueDate(request.getDueDate());
@@ -390,6 +401,7 @@ public class TaskService {
                         .title(s.getTitle())
                         .status(s.getStatus())
                         .priority(s.getPriority())
+                        .taskType(s.getTaskType() != null ? s.getTaskType() : TaskType.TASK)
                         .startDate(s.getStartDate())
                         .dueDate(s.getDueDate())
                         .estimatedMinutes(s.getEstimatedMinutes())
@@ -415,6 +427,7 @@ public class TaskService {
                 .description(task.getDescription())
                 .priority(task.getPriority())
                 .status(task.getStatus())
+                .taskType(task.getTaskType() != null ? task.getTaskType() : TaskType.TASK)
                 .startDate(task.getStartDate())
                 .dueDate(task.getDueDate())
                 .estimatedMinutes(task.getEstimatedMinutes())

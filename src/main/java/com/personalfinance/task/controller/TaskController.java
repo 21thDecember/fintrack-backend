@@ -8,6 +8,7 @@ import com.personalfinance.task.dto.TaskStatisticsResponse;
 import com.personalfinance.task.dto.TaskStatusUpdateRequest;
 import com.personalfinance.task.entity.TaskPriority;
 import com.personalfinance.task.entity.TaskStatus;
+import com.personalfinance.task.entity.TaskType;
 import com.personalfinance.task.service.TaskService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -48,13 +49,14 @@ public class TaskController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) TaskStatus status,
             @RequestParam(required = false) TaskPriority priority,
+            @RequestParam(required = false) TaskType taskType,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime dueDateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime dueDateTo,
             @RequestParam(required = false) UUID goalId,
             @RequestParam(required = false) String view,
             @RequestParam(required = false) Boolean parentOnly
     ) {
-        return ApiResponse.success(taskService.getTasks(page, size, keyword, status, priority, dueDateFrom, dueDateTo, goalId, view, parentOnly));
+        return ApiResponse.success(taskService.getTasks(page, size, keyword, status, priority, taskType, dueDateFrom, dueDateTo, goalId, view, parentOnly));
     }
 
     @GetMapping("/{id}")

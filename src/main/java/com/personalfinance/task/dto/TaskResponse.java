@@ -2,6 +2,7 @@ package com.personalfinance.task.dto;
 
 import com.personalfinance.task.entity.TaskPriority;
 import com.personalfinance.task.entity.TaskStatus;
+import com.personalfinance.task.entity.TaskType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,6 +27,7 @@ public class TaskResponse {
     private String description;
     private TaskPriority priority;
     private TaskStatus status;
+    private TaskType taskType;
     private OffsetDateTime startDate;
     private OffsetDateTime dueDate;
     private Integer estimatedMinutes;
