@@ -780,19 +780,65 @@ public class TransactionService {
             return;
         }
 
-        long remainingTxAmount = tx.getAmount() != null ? tx.getAmount() : 0L;
-        if (remainingTxAmount <= 0) {
+        long txAmount = tx.getAmount() != null ? tx.getAmount() : 0L;
+        if (txAmount < 0) {
             return;
         }
 
-        for (int i = 0; i < targetDebtIds.size(); i++) {
-            UUID debtId = targetDebtIds.get(i);
-            boolean isLast = (i == targetDebtIds.size() - 1);
+        DebtType primaryType = (tx.getType() == TransactionType.DEBT_COLLECTION)
+                ? DebtType.RECEIVABLE
+                : DebtType.PAYABLE;
 
+        List<Debt> primaryDebts = new ArrayList<>();
+        List<Debt> offsetDebts = new ArrayList<>();
+
+        for (UUID debtId : targetDebtIds) {
             Debt debt = debtRepository.findById(debtId).orElse(null);
             if (debt == null || debt.getStatus() == DebtStatus.CANCELLED) {
                 continue;
             }
+            if (debt.getType() == primaryType) {
+                primaryDebts.add(debt);
+            } else {
+                offsetDebts.add(debt);
+            }
+        }
+
+        // 1. Cấn trừ các khoản nợ ngược chiều trước (nếu có) và cộng dồn vào quỹ thanh toán
+        long offsetPool = 0L;
+        OffsetDateTime paymentDate = tx.getTransactionDate() != null ? tx.getTransactionDate() : OffsetDateTime.now(ZoneOffset.UTC);
+
+        for (Debt offsetDebt : offsetDebts) {
+            Long paidSoFar = debtPaymentRepository.calculateTotalPaidByDebtId(offsetDebt.getId());
+            long debtRemaining = Math.max(0L, offsetDebt.getPrincipalAmount() - (paidSoFar != null ? paidSoFar : 0L));
+            if (debtRemaining <= 0) {
+                continue;
+            }
+
+            DebtPayment payment = DebtPayment.builder()
+                    .debtId(offsetDebt.getId())
+                    .transactionId(tx.getId())
+                    .amount(debtRemaining)
+                    .paymentDate(paymentDate)
+                    .note("Cấn trừ công nợ qua giao dịch: " + (tx.getDescription() != null ? tx.getDescription() : ""))
+                    .build();
+            debtPaymentRepository.save(payment);
+
+            offsetDebt.setStatus(DebtStatus.PAID);
+            debtRepository.save(offsetDebt);
+
+            offsetPool += debtRemaining;
+        }
+
+        // 2. Thanh toán tuần tự các khoản nợ cùng chiều từ (số tiền giao dịch + tổng tiền đã cấn trừ)
+        long remainingTxAmount = txAmount + offsetPool;
+        if (remainingTxAmount <= 0 || primaryDebts.isEmpty()) {
+            return;
+        }
+
+        for (int i = 0; i < primaryDebts.size(); i++) {
+            Debt debt = primaryDebts.get(i);
+            boolean isLast = (i == primaryDebts.size() - 1);
 
             Long paidSoFar = debtPaymentRepository.calculateTotalPaidByDebtId(debt.getId());
             long debtRemaining = Math.max(0L, debt.getPrincipalAmount() - (paidSoFar != null ? paidSoFar : 0L));
@@ -812,7 +858,7 @@ public class TransactionService {
                     .debtId(debt.getId())
                     .transactionId(tx.getId())
                     .amount(payAmount)
-                    .paymentDate(tx.getTransactionDate() != null ? tx.getTransactionDate() : OffsetDateTime.now(ZoneOffset.UTC))
+                    .paymentDate(paymentDate)
                     .note("Thanh toán liên kết giao dịch: " + (tx.getDescription() != null ? tx.getDescription() : ""))
                     .build();
             debtPaymentRepository.save(payment);
