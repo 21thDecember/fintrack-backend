@@ -9,6 +9,7 @@ import com.personalfinance.transaction.dto.TransferRequest;
 import com.personalfinance.transaction.dto.TransferResponse;
 import com.personalfinance.transaction.dto.UpdateClassificationRequest;
 import com.personalfinance.transaction.dto.UpdateNoteRequest;
+import com.personalfinance.transaction.dto.UpdateReasonablenessRequest;
 import com.personalfinance.transaction.dto.UpdateTransactionRequest;
 import com.personalfinance.transaction.dto.VoidTransactionRequest;
 import com.personalfinance.transaction.service.TransactionService;
@@ -92,6 +93,15 @@ public class TransactionController {
         String note = request != null ? request.getNote() : null;
         TransactionResponse response = transactionService.updateNote(id, note);
         return ApiResponse.success("Cập nhật ghi chú thành công", response);
+    }
+
+    @PatchMapping("/{id}/reasonableness")
+    public ApiResponse<TransactionResponse> updateReasonableness(
+            @PathVariable UUID id,
+            @RequestBody(required = false) UpdateReasonablenessRequest request) {
+        com.personalfinance.transaction.entity.Reasonableness reasonableness = request != null ? request.getReasonableness() : null;
+        TransactionResponse response = transactionService.updateReasonableness(id, reasonableness);
+        return ApiResponse.success("Cập nhật đánh giá thành công", response);
     }
 
     @PostMapping("/{id}/void")

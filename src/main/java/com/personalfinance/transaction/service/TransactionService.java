@@ -28,6 +28,7 @@ import com.personalfinance.transaction.dto.TransferResponse;
 import com.personalfinance.transaction.dto.UpdateTransactionRequest;
 import com.personalfinance.transaction.dto.VoidTransactionRequest;
 import com.personalfinance.transaction.entity.ClassificationStatus;
+import com.personalfinance.transaction.entity.Reasonableness;
 import com.personalfinance.transaction.entity.Transaction;
 import com.personalfinance.transaction.entity.TransactionDirection;
 import com.personalfinance.transaction.entity.TransactionSource;
@@ -391,6 +392,16 @@ public class TransactionService {
         tx.setNote(note != null && !note.trim().isEmpty() ? note.trim() : null);
         Transaction updated = transactionRepository.save(tx);
         log.info("Đã cập nhật ghi chú giao dịch ID: {}", updated.getId());
+        return getTransactionById(updated.getId());
+    }
+
+    @Transactional
+    public TransactionResponse updateReasonableness(UUID id, Reasonableness reasonableness) {
+        Transaction tx = transactionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Giao dịch", id));
+        tx.setReasonableness(reasonableness);
+        Transaction updated = transactionRepository.save(tx);
+        log.info("Đã cập nhật đánh giá hợp lí giao dịch ID: {} -> {}", updated.getId(), reasonableness);
         return getTransactionById(updated.getId());
     }
 
