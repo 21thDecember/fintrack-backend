@@ -54,4 +54,7 @@ public class CreateTransactionRequest {
     // Khoản nợ liên kết thanh toán (nếu là DEBT_COLLECTION hoặc DEBT_REPAYMENT)
     private UUID debtId;
     private List<UUID> debtIds;
+
+    // Đánh giá mức độ hợp lí của giao dịch (Hợp lí, Bình thường, Không hợp lí)
+    private com.personalfinance.transaction.entity.Reasonableness reasonableness;
 }

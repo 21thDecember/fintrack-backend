@@ -39,6 +39,7 @@ public class TransactionResponse {
     private String note;
     private OffsetDateTime transactionDate;
     private ClassificationStatus classificationStatus;
+    private com.personalfinance.transaction.entity.Reasonableness reasonableness;
     private UUID transferGroupId;
     private TransactionStatus status;
     private OffsetDateTime createdAt;

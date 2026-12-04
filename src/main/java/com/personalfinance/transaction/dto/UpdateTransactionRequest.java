@@ -45,4 +45,6 @@ public class UpdateTransactionRequest {
 
     private UUID debtId;
     private List<UUID> debtIds;
+
+    private com.personalfinance.transaction.entity.Reasonableness reasonableness;
 }

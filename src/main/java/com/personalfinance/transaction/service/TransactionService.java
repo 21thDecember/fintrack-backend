@@ -137,6 +137,7 @@ public class TransactionService {
                 .note(request.getNote())
                 .transactionDate(txDate)
                 .classificationStatus(classificationStatus)
+                .reasonableness(request.getReasonableness())
                 .status(TransactionStatus.POSTED)
                 .build();
 
@@ -319,6 +320,10 @@ public class TransactionService {
             if (request.getClassificationStatus() == ClassificationStatus.UNCLASSIFIED) {
                 tx.setCategoryId(null);
             }
+        }
+
+        if (request.getReasonableness() != null) {
+            tx.setReasonableness(request.getReasonableness());
         }
 
         // Tự động liên kết và cấn trừ sổ nợ cho một hoặc nhiều khoản nợ được chọn
@@ -624,6 +629,7 @@ public class TransactionService {
                 .note(tx.getNote())
                 .transactionDate(tx.getTransactionDate())
                 .classificationStatus(tx.getClassificationStatus())
+                .reasonableness(tx.getReasonableness())
                 .transferGroupId(tx.getTransferGroupId())
                 .status(tx.getStatus())
                 .createdAt(tx.getCreatedAt())

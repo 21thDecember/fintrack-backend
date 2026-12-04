@@ -25,6 +25,7 @@ public class TransactionFilterRequest {
     private TransactionDirection direction;
     private TransactionSource source;
     private ClassificationStatus classificationStatus;
+    private com.personalfinance.transaction.entity.Reasonableness reasonableness;
     private TransactionStatus status;
     private OffsetDateTime startDate;
     private OffsetDateTime endDate;

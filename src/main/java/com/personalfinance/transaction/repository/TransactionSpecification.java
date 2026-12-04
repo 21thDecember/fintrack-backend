@@ -38,6 +38,10 @@ public class TransactionSpecification {
                 predicates.add(cb.equal(root.get("classificationStatus"), filter.getClassificationStatus()));
             }
 
+            if (filter.getReasonableness() != null) {
+                predicates.add(cb.equal(root.get("reasonableness"), filter.getReasonableness()));
+            }
+
             if (filter.getStatus() != null) {
                 predicates.add(cb.equal(root.get("status"), filter.getStatus()));
             }

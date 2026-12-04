@@ -78,6 +78,10 @@ public class Transaction {
     @Builder.Default
     private ClassificationStatus classificationStatus = ClassificationStatus.UNCLASSIFIED;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reasonableness", length = 30)
+    private Reasonableness reasonableness;
+
     @Column(name = "transfer_group_id")
     private UUID transferGroupId;
 
