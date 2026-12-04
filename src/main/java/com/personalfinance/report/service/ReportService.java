@@ -15,6 +15,7 @@ import com.personalfinance.report.dto.CategoryBreakdownResponse;
 import com.personalfinance.report.dto.DebtReportItem;
 import com.personalfinance.report.dto.MonthlyReportResponse;
 import com.personalfinance.report.dto.NetWorthResponse;
+import com.personalfinance.report.dto.ReasonablenessBreakdownResponse;
 import com.personalfinance.report.dto.WeeklyReportResponse;
 import com.personalfinance.transaction.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
@@ -94,6 +95,7 @@ public class ReportService {
         long netCashFlow = totalIncome - totalGrossExpense;
 
         List<CategoryBreakdownResponse> categoryBreakdown = getCategoryBreakdown(startDate, endDate, personalExpense);
+        List<ReasonablenessBreakdownResponse> reasonablenessBreakdown = getReasonablenessBreakdown(startDate, endDate);
 
         // Tính toán tháng trước để so sánh tăng giảm (%)
         int prevMonth = (month == 1) ? 12 : month - 1;
@@ -123,11 +125,51 @@ public class ReportService {
                 .personalExpense(personalExpense)
                 .netCashFlow(netCashFlow)
                 .categoryBreakdown(categoryBreakdown)
+                .reasonablenessBreakdown(reasonablenessBreakdown)
                 .previousMonthIncome(prevIncome)
                 .previousMonthExpense(prevExpense)
                 .incomeChangePercentage(Math.round(incomeChange * 10.0) / 10.0)
                 .expenseChangePercentage(Math.round(expenseChange * 10.0) / 10.0)
                 .build();
+    }
+
+    private List<ReasonablenessBreakdownResponse> getReasonablenessBreakdown(OffsetDateTime startDate, OffsetDateTime endDate) {
+        List<Object[]> rows = transactionRepository.calculateReasonablenessBreakdown(startDate, endDate);
+        long total = rows.stream().mapToLong(r -> ((Number) r[1]).longValue()).sum();
+
+        java.util.Map<String, Object[]> rowMap = new java.util.HashMap<>();
+        for (Object[] r : rows) {
+            String key = r[0] != null ? r[0].toString() : "UNRATED";
+            rowMap.put(key, r);
+        }
+
+        List<ReasonablenessBreakdownResponse> result = new java.util.ArrayList<>();
+        String[][] order = {
+                {"REASONABLE", "Hợp lí"},
+                {"NORMAL", "Bình thường"},
+                {"UNREASONABLE", "Không hợp lí"},
+                {"UNRATED", "Chưa đánh giá"}
+        };
+
+        for (String[] item : order) {
+            String key = item[0];
+            String label = item[1];
+            Object[] r = rowMap.get(key);
+            long amount = r != null ? ((Number) r[1]).longValue() : 0L;
+            long count = r != null ? ((Number) r[2]).longValue() : 0L;
+            if ("UNRATED".equals(key) && count == 0) {
+                continue;
+            }
+            double pct = total > 0 ? Math.round(((double) amount / total) * 1000.0) / 10.0 : 0.0;
+            result.add(ReasonablenessBreakdownResponse.builder()
+                    .reasonableness(key)
+                    .label(label)
+                    .totalAmount(amount)
+                    .transactionCount(count)
+                    .percentage(pct)
+                    .build());
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)

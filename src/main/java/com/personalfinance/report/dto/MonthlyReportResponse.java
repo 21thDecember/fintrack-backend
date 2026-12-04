@@ -21,6 +21,7 @@ public class MonthlyReportResponse {
     private Long personalExpense; // grossExpense - debtAllocations
     private Long netCashFlow;     // totalIncome - grossExpense
     private List<CategoryBreakdownResponse> categoryBreakdown;
+    private List<ReasonablenessBreakdownResponse> reasonablenessBreakdown;
 
     // So sánh với tháng trước
     private Long previousMonthIncome;

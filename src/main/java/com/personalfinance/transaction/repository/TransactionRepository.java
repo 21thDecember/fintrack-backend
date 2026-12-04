@@ -159,4 +159,14 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID>,
             @Param("startDate") OffsetDateTime startDate,
             @Param("endDate") OffsetDateTime endDate
     );
+
+    @Query("SELECT t.reasonableness, COALESCE(SUM(t.amount), 0), COUNT(t) " +
+           "FROM Transaction t " +
+           "WHERE t.status = 'POSTED' AND t.type = 'EXPENSE' " +
+           "AND t.transactionDate >= :startDate AND t.transactionDate <= :endDate " +
+           "GROUP BY t.reasonableness")
+    List<Object[]> calculateReasonablenessBreakdown(
+            @Param("startDate") OffsetDateTime startDate,
+            @Param("endDate") OffsetDateTime endDate
+    );
 }
