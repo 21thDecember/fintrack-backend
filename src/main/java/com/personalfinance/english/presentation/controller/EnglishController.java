@@ -128,6 +128,17 @@ public class EnglishController {
         return ApiResponse.success("Đã lưu trữ từ vựng", englishService.archiveVocabulary(id));
     }
 
+    @PutMapping("/vocabulary/{id}")
+    public ApiResponse<EnglishVocabularyItem> updateVocabulary(@PathVariable UUID id, @RequestBody EnglishVocabularyItem request) {
+        return ApiResponse.success("Đã cập nhật từ vựng", englishService.updateVocabulary(id, request));
+    }
+
+    @DeleteMapping("/vocabulary/{id}")
+    public ApiResponse<Void> deleteVocabulary(@PathVariable UUID id) {
+        englishService.deleteVocabulary(id);
+        return ApiResponse.success("Đã xóa từ vựng", null);
+    }
+
     @GetMapping("/review/queue")
     public ApiResponse<List<EnglishVocabularyItem>> getReviewQueue(@RequestParam(defaultValue = "20") int limit) {
         return ApiResponse.success(englishService.getReviewQueue(limit));

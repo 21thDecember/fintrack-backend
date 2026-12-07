@@ -190,6 +190,36 @@ public class EnglishService {
     }
 
     @Transactional
+    public EnglishVocabularyItem updateVocabulary(UUID id, EnglishVocabularyItem req) {
+        EnglishVocabularyItem item = vocabularyRepository.findByIdAndUserId(id, SecurityUtils.getCurrentUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("Từ vựng", id));
+        if (req.getTerm() != null && !req.getTerm().isBlank()) {
+            item.setTerm(req.getTerm().trim());
+            item.setNormalizedTerm(req.getTerm().trim().toLowerCase());
+        }
+        if (req.getPartOfSpeech() != null) item.setPartOfSpeech(req.getPartOfSpeech());
+        if (req.getPronunciationText() != null) item.setPronunciationText(req.getPronunciationText());
+        if (req.getMeaningVietnamese() != null) item.setMeaningVietnamese(req.getMeaningVietnamese());
+        if (req.getDefinitionEnglish() != null) item.setDefinitionEnglish(req.getDefinitionEnglish());
+        if (req.getCollocations() != null) item.setCollocations(req.getCollocations());
+        if (req.getWordFamily() != null) item.setWordFamily(req.getWordFamily());
+        if (req.getExampleSentence() != null) item.setExampleSentence(req.getExampleSentence());
+        if (req.getLearnerExample() != null) item.setLearnerExample(req.getLearnerExample());
+        if (req.getSynonyms() != null) item.setSynonyms(req.getSynonyms());
+        if (req.getNextReviewAt() != null) item.setNextReviewAt(req.getNextReviewAt());
+        if (req.getIntervalDays() != null) item.setIntervalDays(req.getIntervalDays());
+        if (req.getStatus() != null) item.setStatus(req.getStatus());
+        return vocabularyRepository.save(item);
+    }
+
+    @Transactional
+    public void deleteVocabulary(UUID id) {
+        EnglishVocabularyItem item = vocabularyRepository.findByIdAndUserId(id, SecurityUtils.getCurrentUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("Từ vựng", id));
+        vocabularyRepository.delete(item);
+    }
+
+    @Transactional
     public EnglishVocabularyItem archiveVocabulary(UUID id) {
         EnglishVocabularyItem item = vocabularyRepository.findByIdAndUserId(id, SecurityUtils.getCurrentUserId())
                 .orElseThrow(() -> new ResourceNotFoundException("Từ vựng", id));
