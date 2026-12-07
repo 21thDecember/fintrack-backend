@@ -47,6 +47,18 @@ public class EnglishVocabularyItem {
     @Column(name = "learner_example", columnDefinition = "TEXT")
     private String learnerExample;
 
+    @Column(name = "part_of_speech", length = 50)
+    private String partOfSpeech;
+
+    @Column(columnDefinition = "TEXT")
+    private String collocations;
+
+    @Column(name = "word_family", columnDefinition = "TEXT")
+    private String wordFamily;
+
+    @Column(columnDefinition = "TEXT")
+    private String synonyms;
+
     @Column(name = "source_resource_id")
     private UUID sourceResourceId;
 

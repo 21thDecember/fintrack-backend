@@ -172,12 +172,17 @@ public class EnglishPracticeReviewService {
         UUID userId = SecurityUtils.getCurrentUserId();
         String systemPrompt = """
             You are an English-Vietnamese dictionary and language coach.
-            Look up the given English word or phrase and return valid JSON only:
+            Look up the given English word or phrase and return valid JSON only with all fields:
             {
+              "partOfSpeech": "Noun / Verb / Adjective / Adverb / Phrase / Idiom",
               "pronunciationText": "/IPA pronunciation/",
               "meaningVietnamese": "Nghĩa tiếng Việt ngắn gọn, chính xác",
               "definitionEnglish": "Clear English definition",
-              "exampleSentence": "A natural, practical example sentence using the word/phrase."
+              "collocations": "- Collocation 1\\n- Collocation 2\\n- Collocation 3",
+              "wordFamily": "- Word 1 (pos): Nghĩa tiếng Việt\\n- Word 2 (pos): Nghĩa tiếng Việt",
+              "exampleSentence": "A natural, practical example sentence using the word/phrase.",
+              "learnerExample": "A relatable personal/workplace example sentence (e.g. software engineering or daily life).",
+              "synonyms": "- Synonym 1\\n- Synonym 2\\n- Synonym 3"
             }
             """;
         String json = aiService.executeTask(userId, "VOCAB_LOOKUP", systemPrompt, "Term: " + term);
