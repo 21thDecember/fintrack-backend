@@ -2,12 +2,10 @@ package com.personalfinance.english.presentation.controller;
 
 import com.personalfinance.common.response.ApiResponse;
 import com.personalfinance.common.response.PageResponse;
+import com.personalfinance.english.application.service.EnglishReadingWritingService;
 import com.personalfinance.english.application.service.EnglishService;
 import com.personalfinance.english.domain.enums.EnglishSkill;
-import com.personalfinance.english.domain.model.EnglishGoal;
-import com.personalfinance.english.domain.model.EnglishResource;
-import com.personalfinance.english.domain.model.EnglishSession;
-import com.personalfinance.english.domain.model.EnglishVocabularyItem;
+import com.personalfinance.english.domain.model.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +20,7 @@ import java.util.UUID;
 public class EnglishController {
 
     private final EnglishService englishService;
+    private final EnglishReadingWritingService readingWritingService;
 
     @GetMapping("/dashboard")
     public ApiResponse<Map<String, Object>> getDashboard() {
@@ -134,5 +133,51 @@ public class EnglishController {
         String result = body.get("result");
         String reviewMode = body.get("reviewMode");
         return ApiResponse.success("Đã ghi nhận ôn tập", englishService.submitReviewAnswer(vocabularyId, result, reviewMode));
+    }
+
+    // --- Reading (Milestone 3) ---
+    @GetMapping("/reading")
+    public ApiResponse<List<EnglishReadingRecord>> getReadingRecords() {
+        return ApiResponse.success(readingWritingService.getReadingRecords());
+    }
+
+    @PostMapping("/reading/analyze")
+    public ApiResponse<EnglishReadingRecord> analyzeReading(@RequestBody Map<String, Object> body) {
+        String title = (String) body.get("title");
+        String sourceText = (String) body.get("sourceText");
+        String readingPurpose = (String) body.get("readingPurpose");
+        boolean runAi = body.get("runAi") == null || Boolean.TRUE.equals(body.get("runAi"));
+        return ApiResponse.success("Đã lưu bài đọc", readingWritingService.saveAndAnalyzeReading(title, sourceText, readingPurpose, runAi));
+    }
+
+    // --- Writing & Error Bank (Milestone 4) ---
+    @GetMapping("/writing")
+    public ApiResponse<List<EnglishWritingRecord>> getWritingRecords() {
+        return ApiResponse.success(readingWritingService.getWritingRecords());
+    }
+
+    @PostMapping("/writing/review")
+    public ApiResponse<EnglishWritingRecord> reviewWriting(@RequestBody Map<String, Object> body) {
+        String writingType = (String) body.get("writingType");
+        String prompt = (String) body.get("prompt");
+        String originalDraft = (String) body.get("originalDraft");
+        boolean runAi = body.get("runAi") == null || Boolean.TRUE.equals(body.get("runAi"));
+        return ApiResponse.success("Đã lưu bài viết", readingWritingService.saveAndReviewWriting(writingType, prompt, originalDraft, runAi));
+    }
+
+    @GetMapping("/grammar/errors")
+    public ApiResponse<List<EnglishGrammarError>> getGrammarErrors() {
+        return ApiResponse.success(readingWritingService.getGrammarErrors());
+    }
+
+    @PostMapping("/grammar/errors")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<EnglishGrammarError> addGrammarError(@RequestBody EnglishGrammarError req) {
+        return ApiResponse.success("Đã lưu vào Error Bank", readingWritingService.addGrammarError(req));
+    }
+
+    @PatchMapping("/grammar/errors/{id}/status")
+    public ApiResponse<EnglishGrammarError> updateErrorStatus(@PathVariable UUID id, @RequestBody Map<String, String> body) {
+        return ApiResponse.success("Đã cập nhật trạng thái", readingWritingService.updateErrorStatus(id, body.get("status")));
     }
 }
