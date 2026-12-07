@@ -117,6 +117,12 @@ public class EnglishController {
         return ApiResponse.success("Thêm từ vựng thành công", englishService.createVocabulary(request));
     }
 
+    @PostMapping("/vocabulary/ai-lookup")
+    public ApiResponse<Map<String, Object>> lookupVocabulary(@RequestBody Map<String, String> body) {
+        String term = body.getOrDefault("term", "").trim();
+        return ApiResponse.success("Tra từ thành công", practiceReviewService.lookupVocabulary(term));
+    }
+
     @PatchMapping("/vocabulary/{id}/archive")
     public ApiResponse<EnglishVocabularyItem> archiveVocabulary(@PathVariable UUID id) {
         return ApiResponse.success("Đã lưu trữ từ vựng", englishService.archiveVocabulary(id));

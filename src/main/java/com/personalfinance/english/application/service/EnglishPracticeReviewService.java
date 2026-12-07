@@ -166,4 +166,32 @@ public class EnglishPracticeReviewService {
         if (status != null) review.setStatus(status);
         return weeklyReviewRepository.save(review);
     }
+
+    // --- Vocabulary AI Lookup ---
+    public Map<String, Object> lookupVocabulary(String term) {
+        UUID userId = SecurityUtils.getCurrentUserId();
+        String systemPrompt = """
+            You are an English-Vietnamese dictionary and language coach.
+            Look up the given English word or phrase and return valid JSON only:
+            {
+              "pronunciationText": "/IPA pronunciation/",
+              "meaningVietnamese": "Nghĩa tiếng Việt ngắn gọn, chính xác",
+              "definitionEnglish": "Clear English definition",
+              "exampleSentence": "A natural, practical example sentence using the word/phrase."
+            }
+            """;
+        String json = aiService.executeTask(userId, "VOCAB_LOOKUP", systemPrompt, "Term: " + term);
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> parsed = objectMapper.readValue(json, Map.class);
+            return parsed;
+        } catch (Exception e) {
+            return Map.of(
+                    "pronunciationText", "",
+                    "meaningVietnamese", "",
+                    "definitionEnglish", json,
+                    "exampleSentence", ""
+            );
+        }
+    }
 }
