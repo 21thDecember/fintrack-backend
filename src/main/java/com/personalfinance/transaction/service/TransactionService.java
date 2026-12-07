@@ -138,7 +138,7 @@ public class TransactionService {
                 .note(request.getNote())
                 .transactionDate(txDate)
                 .classificationStatus(classificationStatus)
-                .reasonableness(request.getReasonableness())
+                .reasonableness(request.getReasonableness() != null ? request.getReasonableness() : Reasonableness.NORMAL)
                 .status(TransactionStatus.POSTED)
                 .build();
 

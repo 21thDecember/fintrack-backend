@@ -80,7 +80,8 @@ public class Transaction {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "reasonableness", length = 30)
-    private Reasonableness reasonableness;
+    @Builder.Default
+    private Reasonableness reasonableness = Reasonableness.NORMAL;
 
     @Column(name = "transfer_group_id")
     private UUID transferGroupId;
@@ -110,6 +111,9 @@ public class Transaction {
         }
         if (this.classificationStatus == null) {
             this.classificationStatus = (this.categoryId != null) ? ClassificationStatus.CLASSIFIED : ClassificationStatus.UNCLASSIFIED;
+        }
+        if (this.reasonableness == null) {
+            this.reasonableness = Reasonableness.NORMAL;
         }
         if (this.source == null) {
             this.source = TransactionSource.MANUAL;
