@@ -179,6 +179,11 @@ public class EnglishService {
         req.setId(null);
         req.setUserId(SecurityUtils.getCurrentUserId());
         req.setNormalizedTerm(req.getTerm().trim().toLowerCase());
+        if (req.getItemType() == null) req.setItemType("WORD");
+        if (req.getConfidence() == null) req.setConfidence(1);
+        if (req.getIntervalDays() == null) req.setIntervalDays(0);
+        if (req.getReviewCount() == null) req.setReviewCount(0);
+        if (req.getLapseCount() == null) req.setLapseCount(0);
         if (req.getStatus() == null) req.setStatus("ACTIVE");
         if (req.getNextReviewAt() == null) req.setNextReviewAt(OffsetDateTime.now(ZoneOffset.UTC));
         return vocabularyRepository.save(req);
