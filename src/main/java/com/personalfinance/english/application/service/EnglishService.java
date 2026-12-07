@@ -211,20 +211,28 @@ public class EnglishService {
         int currentInterval = item.getIntervalDays() != null ? item.getIntervalDays() : 0;
         int nextInterval;
 
+        int[] stages = {1, 3, 7, 14, 30};
+        int stageIndex = 0;
+        for (int i = 0; i < stages.length; i++) {
+            if (currentInterval >= stages[i]) {
+                stageIndex = i + 1;
+            }
+        }
+
         switch (result != null ? result.toUpperCase() : "GOOD") {
             case "AGAIN":
                 nextInterval = 1;
                 item.setLapseCount((item.getLapseCount() != null ? item.getLapseCount() : 0) + 1);
                 break;
             case "HARD":
-                nextInterval = Math.max(2, (int) Math.round(currentInterval * 1.2));
+                nextInterval = stages[Math.max(0, stageIndex - 1)];
                 break;
             case "EASY":
-                nextInterval = Math.max(7, (int) Math.round(Math.max(1, currentInterval) * 2.5));
+                nextInterval = stages[Math.min(stages.length - 1, stageIndex + 1)];
                 break;
             case "GOOD":
             default:
-                nextInterval = currentInterval == 0 ? 4 : (int) Math.round(currentInterval * 1.8);
+                nextInterval = stages[Math.min(stages.length - 1, stageIndex)];
                 break;
         }
 
