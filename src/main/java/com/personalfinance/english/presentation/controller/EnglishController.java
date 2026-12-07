@@ -2,6 +2,7 @@ package com.personalfinance.english.presentation.controller;
 
 import com.personalfinance.common.response.ApiResponse;
 import com.personalfinance.common.response.PageResponse;
+import com.personalfinance.english.application.service.EnglishPracticeReviewService;
 import com.personalfinance.english.application.service.EnglishReadingWritingService;
 import com.personalfinance.english.application.service.EnglishService;
 import com.personalfinance.english.domain.enums.EnglishSkill;
@@ -21,6 +22,7 @@ public class EnglishController {
 
     private final EnglishService englishService;
     private final EnglishReadingWritingService readingWritingService;
+    private final EnglishPracticeReviewService practiceReviewService;
 
     @GetMapping("/dashboard")
     public ApiResponse<Map<String, Object>> getDashboard() {
@@ -179,5 +181,55 @@ public class EnglishController {
     @PatchMapping("/grammar/errors/{id}/status")
     public ApiResponse<EnglishGrammarError> updateErrorStatus(@PathVariable UUID id, @RequestBody Map<String, String> body) {
         return ApiResponse.success("Đã cập nhật trạng thái", readingWritingService.updateErrorStatus(id, body.get("status")));
+    }
+
+    // --- Listening (Milestone 5) ---
+    @GetMapping("/listening")
+    public ApiResponse<List<EnglishListeningRecord>> getListeningRecords() {
+        return ApiResponse.success(practiceReviewService.getListeningRecords());
+    }
+
+    @PostMapping("/listening/analyze")
+    public ApiResponse<EnglishListeningRecord> analyzeListening(@RequestBody Map<String, Object> body) {
+        String title = (String) body.get("title");
+        String audioUrl = (String) body.get("audioUrl");
+        String transcript = (String) body.get("transcript");
+        String mode = (String) body.get("mode");
+        boolean runAi = body.get("runAi") == null || Boolean.TRUE.equals(body.get("runAi"));
+        return ApiResponse.success("Đã lưu bài nghe", practiceReviewService.saveAndAnalyzeListening(title, audioUrl, transcript, mode, runAi));
+    }
+
+    // --- Speaking (Milestone 6) ---
+    @GetMapping("/speaking")
+    public ApiResponse<List<EnglishSpeakingRecord>> getSpeakingRecords() {
+        return ApiResponse.success(practiceReviewService.getSpeakingRecords());
+    }
+
+    @PostMapping("/speaking/feedback")
+    public ApiResponse<EnglishSpeakingRecord> feedbackSpeaking(@RequestBody Map<String, Object> body) {
+        String topic = (String) body.get("topic");
+        String mode = (String) body.get("mode");
+        String transcript = (String) body.get("transcript");
+        Integer durationSeconds = body.get("durationSeconds") != null ? ((Number) body.get("durationSeconds")).intValue() : 0;
+        Integer selfRating = body.get("selfRating") != null ? ((Number) body.get("selfRating")).intValue() : null;
+        boolean runAi = body.get("runAi") == null || Boolean.TRUE.equals(body.get("runAi"));
+        return ApiResponse.success("Đã lưu bài nói", practiceReviewService.saveAndFeedbackSpeaking(topic, mode, transcript, durationSeconds, selfRating, runAi));
+    }
+
+    // --- Weekly Review (Milestone 7) ---
+    @GetMapping("/weekly-reviews")
+    public ApiResponse<List<EnglishWeeklyReview>> getWeeklyReviews() {
+        return ApiResponse.success(practiceReviewService.getWeeklyReviews());
+    }
+
+    @PostMapping("/weekly-reviews/generate")
+    public ApiResponse<EnglishWeeklyReview> generateWeeklyReview(@RequestBody(required = false) Map<String, Object> body) {
+        boolean runAi = body == null || body.get("runAi") == null || Boolean.TRUE.equals(body.get("runAi"));
+        return ApiResponse.success("Đã tạo Weekly Review", practiceReviewService.generateWeeklyReview(runAi));
+    }
+
+    @PutMapping("/weekly-reviews/{id}")
+    public ApiResponse<EnglishWeeklyReview> updateWeeklyReview(@PathVariable UUID id, @RequestBody Map<String, String> body) {
+        return ApiResponse.success("Đã lưu Weekly Review", practiceReviewService.updateWeeklyReview(id, body.get("userEditedContent"), body.get("status")));
     }
 }
