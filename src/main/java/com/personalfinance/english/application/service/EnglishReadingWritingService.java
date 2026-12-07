@@ -107,12 +107,17 @@ public class EnglishReadingWritingService {
                   "improvedDraft": "...",
                   "issues": [
                     {
-                      "category": "GRAMMAR",
+                      "category": "GRAMMAR | VOCABULARY | SPELLING | COLLOCATION | COHERENCE | NATURALNESS",
                       "original": "...",
                       "suggestion": "...",
-                      "explanation": "...",
-                      "severity": "MINOR",
-                      "practiceTopic": "..."
+                      "explanation": "Giải thích ngắn gọn bằng tiếng Việt",
+                      "severity": "MINOR | MAJOR",
+                      "practiceTopic": "...",
+                      "practiceExamples": [
+                        "Example sentence 1 applying the corrected structure.",
+                        "Example sentence 2 applying the corrected structure.",
+                        "Example sentence 3 applying the corrected structure."
+                      ]
                     }
                   ],
                   "vocabularySuggestions": [
