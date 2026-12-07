@@ -77,7 +77,21 @@ public class GeminiTextAIProvider implements TextAIProvider {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 log.error("Gemini API error status={}: {}", response.statusCode(), response.body());
-                throw new BusinessException("Gemini AI trả về lỗi (" + response.statusCode() + "). Vui lòng thử lại sau.");
+                String detail = "";
+                try {
+                    JsonNode errNode = objectMapper.readTree(response.body()).path("error");
+                    String msg = errNode.path("message").asText("");
+                    if (!msg.isBlank()) detail = " — " + msg;
+                } catch (Exception ignored) {}
+
+                String prefix = switch (response.statusCode()) {
+                    case 429 -> "Gemini AI đã vượt quá giới hạn lượt gọi (429 - Rate Limit/Quota)";
+                    case 503 -> "Server Gemini AI đang quá tải tạm thời (503 - UNAVAILABLE)";
+                    case 401, 403 -> "GEMINI_API_KEY không hợp lệ hoặc bị từ chối quyền truy cập (" + response.statusCode() + ")";
+                    case 400 -> "Yêu cầu gửi tới Gemini AI không hợp lệ (400)";
+                    default -> "Gemini AI trả về lỗi (" + response.statusCode() + ")";
+                };
+                throw new BusinessException(prefix + detail);
             }
 
             JsonNode root = objectMapper.readTree(response.body());
