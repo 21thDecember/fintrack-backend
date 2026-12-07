@@ -26,7 +26,7 @@ public class GeminiTextAIProvider implements TextAIProvider {
     @Value("${GEMINI_API_KEY:}")
     private String apiKey;
 
-    @Value("${english.ai.gemini.model:gemini-3.8-flash}")
+    @Value("${english.ai.gemini.model:gemini-3.5-flash-lite}")
     private String model;
 
     private final HttpClient httpClient = HttpClient.newBuilder()
@@ -69,7 +69,7 @@ public class GeminiTextAIProvider implements TextAIProvider {
             String requestBody = objectMapper.writeValueAsString(body);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(30))
+                    .timeout(Duration.ofSeconds(60))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                     .build();
