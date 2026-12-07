@@ -26,7 +26,7 @@ public class GeminiTextAIProvider implements TextAIProvider {
     @Value("${GEMINI_API_KEY:}")
     private String apiKey;
 
-    @Value("${english.ai.gemini.model:gemini-2.0-flash}")
+    @Value("${english.ai.gemini.model:gemini-3.8-flash}")
     private String model;
 
     private final HttpClient httpClient = HttpClient.newBuilder()
