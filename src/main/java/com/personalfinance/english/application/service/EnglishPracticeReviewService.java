@@ -234,4 +234,41 @@ public class EnglishPracticeReviewService {
             );
         }
     }
+
+    // --- Vietnamese to English Writer ---
+    public Map<String, Object> translateViToEn(String text, String tone) {
+        UUID userId = SecurityUtils.getCurrentUserId();
+        String systemPrompt = """
+            You are a bilingual English-Vietnamese communication coach.
+            Translate and adapt the user's Vietnamese sentence or idea into natural, idiomatic English.
+            Return valid JSON only:
+            {
+              "primary": "Best natural English version matching the requested tone.",
+              "nuanceNote": "Brief note on tone or usage in English.",
+              "alternatives": [
+                {"style": "Natural", "sentence": "..."},
+                {"style": "Professional", "sentence": "..."},
+                {"style": "Concise", "sentence": "..."}
+              ],
+              "keyPhrases": [
+                {"phrase": "...", "meaning": "..."}
+              ]
+            }
+            """;
+        String userPrompt = "Target tone: " + (tone != null && !tone.isBlank() ? tone : "Natural")
+                + "\nVietnamese text: " + text;
+        String json = aiService.executeTask(userId, "VI_TO_EN", systemPrompt, userPrompt);
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> parsed = objectMapper.readValue(json, Map.class);
+            return parsed;
+        } catch (Exception e) {
+            return Map.of(
+                    "primary", json,
+                    "nuanceNote", "",
+                    "alternatives", List.of(),
+                    "keyPhrases", List.of()
+            );
+        }
+    }
 }

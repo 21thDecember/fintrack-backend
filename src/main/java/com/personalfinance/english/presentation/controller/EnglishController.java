@@ -191,6 +191,13 @@ public class EnglishController {
         return ApiResponse.success("Sentence checked", practiceReviewService.fixSentence(sentence, tone));
     }
 
+    @PostMapping("/writing/translate-vi-en")
+    public ApiResponse<Map<String, Object>> translateViToEn(@RequestBody Map<String, String> body) {
+        String text = body.getOrDefault("text", "").trim();
+        String tone = body.getOrDefault("tone", "Natural");
+        return ApiResponse.success("Translated to English", practiceReviewService.translateViToEn(text, tone));
+    }
+
     @GetMapping("/grammar/errors")
     public ApiResponse<List<EnglishGrammarError>> getGrammarErrors() {
         return ApiResponse.success(readingWritingService.getGrammarErrors());
