@@ -199,4 +199,39 @@ public class EnglishPracticeReviewService {
             );
         }
     }
+
+    // --- Quick Sentence Fixer ---
+    public Map<String, Object> fixSentence(String sentence, String tone) {
+        UUID userId = SecurityUtils.getCurrentUserId();
+        String systemPrompt = """
+            You are an expert English grammar editor and writing coach.
+            Analyze the user's single sentence, fix any grammar/word-choice/phrasing issues, explain what was corrected clearly in English, and provide 3 alternative ways to say it.
+            Return valid JSON only:
+            {
+              "corrected": "Grammatically correct and natural version of the sentence.",
+              "explanation": "Concise explanation of the grammar or phrasing fix.",
+              "grammarPoints": ["Point 1", "Point 2"],
+              "alternatives": [
+                {"style": "Natural", "sentence": "..."},
+                {"style": "Professional", "sentence": "..."},
+                {"style": "Concise", "sentence": "..."}
+              ]
+            }
+            """;
+        String userPrompt = "Target tone: " + (tone != null && !tone.isBlank() ? tone : "Natural")
+                + "\nSentence: " + sentence;
+        String json = aiService.executeTask(userId, "SENTENCE_FIX", systemPrompt, userPrompt);
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> parsed = objectMapper.readValue(json, Map.class);
+            return parsed;
+        } catch (Exception e) {
+            return Map.of(
+                    "corrected", json,
+                    "explanation", "",
+                    "grammarPoints", List.of(),
+                    "alternatives", List.of()
+            );
+        }
+    }
 }

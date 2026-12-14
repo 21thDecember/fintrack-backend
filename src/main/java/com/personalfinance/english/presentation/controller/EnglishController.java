@@ -184,6 +184,13 @@ public class EnglishController {
         return ApiResponse.success("Đã lưu bài viết", readingWritingService.saveAndReviewWriting(writingType, prompt, originalDraft, runAi));
     }
 
+    @PostMapping("/writing/fix-sentence")
+    public ApiResponse<Map<String, Object>> fixSentence(@RequestBody Map<String, String> body) {
+        String sentence = body.getOrDefault("sentence", "").trim();
+        String tone = body.getOrDefault("tone", "Natural");
+        return ApiResponse.success("Sentence checked", practiceReviewService.fixSentence(sentence, tone));
+    }
+
     @GetMapping("/grammar/errors")
     public ApiResponse<List<EnglishGrammarError>> getGrammarErrors() {
         return ApiResponse.success(readingWritingService.getGrammarErrors());
