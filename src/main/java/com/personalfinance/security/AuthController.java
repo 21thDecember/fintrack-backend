@@ -17,12 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import com.personalfinance.common.service.RedisService;
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.concurrent.TimeUnit;
 
 /**
  * Controller xử lý đăng nhập và xác thực phiên người dùng
@@ -34,7 +29,6 @@ public class AuthController {
 
     private final JwtUtil jwtUtil;
     private final AppSettingRepository appSettingRepository;
-    private final RedisService redisService;
 
     @Value("${app.security.admin-username:admin}")
     private String adminUsername;
@@ -93,15 +87,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ApiResponse<Void> logout(HttpServletRequest request) {
-        String authHeader = request.getHeader("Authorization");
-        if (StringUtils.hasText(authHeader) && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7);
-            long remainingSeconds = jwtUtil.getRemainingExpirationSeconds(token);
-            if (remainingSeconds > 0) {
-                redisService.set("blacklist:token:" + token, "revoked", remainingSeconds, TimeUnit.SECONDS);
-            }
-        }
+    public ApiResponse<Void> logout() {
         return ApiResponse.success("Đăng xuất thành công", null);
     }
 }
